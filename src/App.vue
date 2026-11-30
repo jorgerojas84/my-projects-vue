@@ -3,8 +3,10 @@ import NavMenu from '@/components/NavMenu.vue'
 </script>
 
 <template>
-  <div class="h-screen flex flex-col">
+  <div class="flex h-screen flex-col">
     <NavMenu />
-    <RouterView />
+    <main class="flex flex-1 flex-col">
+      <RouterView />
+    </main>
   </div>
 </template>
