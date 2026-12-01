@@ -1,16 +1,30 @@
 <script setup>
 import { reactive } from 'vue'
-//import { useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useTitle } from '@vueuse/core'
 import AppButton from '@/components/AppButton.vue'
 import FormField from '@/components/FormField.vue'
+import { useAuthStore } from '@/stores/auth'
+import { useAsync } from '@/composables/useAsync'
 
 useTitle('Sign in · Projects')
 
-//const router = useRouter()
-//const route = useRoute()
+const router = useRouter()
+const route = useRoute()
+const auth = useAuthStore()
+const { loading, error, fieldErrors, run } = useAsync()
 
-const from = reactive({ email: '', password: '' })
+const form = reactive({ email: '', password: '' })
+
+async function onSubmit() {
+  try {
+    await run(() => auth.login(form))
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/projects'
+    router.replace(redirect)
+  } catch {
+    // error captured
+  }
+}
 </script>
 
 <template>
@@ -26,23 +40,25 @@ const from = reactive({ email: '', password: '' })
         @submit.prevent="onSubmit"
       >
         <FormField
-          v-model="from.email"
+          v-model="form.email"
           label="Email"
           type="email"
           autocomplete="email"
           required
           placeholder="you@company.com"
+          :error="fieldErrors.email"
         />
         <FormField
-          v-model="from.password"
+          v-model="form.password"
           label="Password"
           type="password"
           autocomplete="current-password"
           required
+          :error="fieldErrors.password"
         />
 
         <p
-          v-if="error && Object.keys(fieldErros).length === 0"
+          v-if="error && Object.keys(fieldErrors).length === 0"
           class="flex items-center gap-2 rounded-md border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger"
           role="alert"
           aria-live="polite"
@@ -55,7 +71,7 @@ const from = reactive({ email: '', password: '' })
           type="submit"
           :loading="loading"
         >
-          {{ 'Sign in' }}
+          {{ loading ? 'Signing in...' : 'Sign in' }}'
         </AppButton>
       </form>
       <p class="mt-5 text-center text-sm text-text-2">
