@@ -33,7 +33,7 @@ export const useTasksStore = defineStore('tasks', () => {
   }
 
   async function update(id, payload) {
-    const updated = await apiFetch(`/tasks/&{id}`, {
+    const updated = await apiFetch(`/tasks/${id}`, {
       method: 'PATCH',
       body: payload,
       auth: true,
